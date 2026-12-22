@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twelve Waves of Christmas</title>
+<meta name="claude:search" content="A 3D Christmas tower defence game for phones. Place Santa, Mrs Claus, an elf, a gingerbread man and other festive defenders on a snowy board to stop evil goblins stealing presents from a sleigh. Tap or drag to build, earn bytes, survive twelve waves and post a high score. Snow, gingerbread road, cranberry red panels.">
+<meta name="description" content="A 3D Christmas tower defence game. Stop the goblins, earn bytes, and save your high score on Nervos CKB.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="canonical" href="https://wyltekindustries.com/games/twelve-waves/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Twelve Waves of Christmas">
+<meta property="og:description" content="A 3D Christmas tower defence game. Stop the goblins, earn bytes, and save your high score on Nervos CKB.">
+<meta property="og:url" content="https://wyltekindustries.com/games/twelve-waves/">
+<meta property="og:image" content="https://wyltekindustries.com/games/twelve-waves/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8e1328">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='8' x='3' width='26' height='22' rx='3' fill='%23cf1f33'/%3E%3Cpath d='M13 8h6v22h-6zM3 16h26v5H3z' fill='%23f5b82e'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Lilita One";src:url(v1/vendor/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(v1/vendor/nunito-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(v1/vendor/nunito-latin-800-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--red:#8e1328;--deep:#650b1c;--lip:#b7243b;--cream:#fff6e6;--ink:#3a1420;--gold:#f5b82e;--green:#1f8a4c;--coin:none}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#17454a}
+body{color:var(--cream);font:600 15px/1.4 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+h1,h2,b,button,.num{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400}
+button{font-size:17px;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.coin{display:inline-block;width:1.15em;height:1.15em;background:var(--coin) center/cover;border-radius:50%;vertical-align:-.22em;flex:none}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#hud{display:flex;align-items:center;gap:6px;background:var(--red);padding:calc(6px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) 6px calc(10px + env(safe-area-inset-left,0px));position:relative;z-index:2}
+#hud::after,#tray::before{content:"";position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(115deg,#fffaf2 0 11px,#d81f34 11px 22px)}
+#hud::after{top:100%}
+#hud div{display:flex;flex-direction:column;line-height:1.05;padding-right:10px}
+#hud small{font-size:13px;opacity:.85}#hud .num{font-size:21px;white-space:nowrap}
+#hud .gap{flex:1}
+#hud button{width:46px;height:44px;border-radius:12px;background:var(--deep);display:grid;place-items:center;font-size:17px}
+#hud svg{width:22px;height:22px;fill:currentColor}
+#stage{position:relative;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#say{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:7px 16px;border-radius:99px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .25s;opacity:0;font-weight:800}
+#say.on{opacity:1}
+</style>
+<header id="hud">
+  <div><small>Presents</small><span class="num" id="presents">20</span></div>
+  <div><small>Wave</small><span class="num" id="wave">0 of 12</span></div>
+  <div><small>Score</small><span class="num" id="score">0</span></div>
+  <span class="gap"></span>
+  <button id="speed" aria-label="Game speed">1×</button>
+  <button id="pause" aria-label="Pause and settings"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+</header>
+<main id="stage"><canvas id="view" aria-label="Game board"></canvas><p id="say" role="status"></p></main>
+<style>
+#tray{position:relative;background:var(--red);padding:15px calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));display:grid;gap:8px;z-index:2}
+#tray::before{top:0}
+#purse{display:flex;align-items:center;gap:10px;height:66px}
+#bytes{font-size:27px;line-height:1;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#info{flex:1;font-size:13px;line-height:1.2;max-height:66px;overflow:hidden}
+#info b{font-size:16px;display:block}
+.go{background:var(--gold);color:var(--ink);border-radius:14px;padding:0 16px;min-height:48px;box-shadow:0 4px 0 #b27a10;white-space:nowrap;line-height:1.05}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b27a10}.go:disabled{background:#c49b8c;box-shadow:0 4px 0 #8a5f58;color:#5a2c34}
+.go small{display:block;font:800 13px/1.1 Nunito,sans-serif}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#cards button{background:var(--cream);color:var(--ink);border-radius:12px;height:clamp(74px,11.5vh,98px);padding:0 2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;touch-action:none;box-shadow:0 3px 0 var(--deep)}
+#cards img{position:absolute;top:0;height:calc(100% - 22px);pointer-events:none;-webkit-user-drag:none}
+#cards span{font-size:16px;display:flex;gap:3px;align-items:center;line-height:18px;position:relative}
+#cards i{position:absolute;z-index:1;right:4px;top:4px;font:800 13px/1 Nunito,sans-serif;color:#fff;background:#a3182e;border-radius:7px;padding:3px 5px}
+#cards .poor{background:#c9a79c}#cards .poor img{opacity:.55}
+#cards [aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 3px #fff,0 3px 0 3px var(--deep)}
+#unit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;background:var(--cream);color:var(--ink);border-radius:14px;padding:10px 12px;align-items:center;min-height:clamp(154px,calc(23vh + 6px),202px)}
+#unit img{height:74px}#unit b{font-size:20px}#unit p{font-size:14px;line-height:1.35}
+#unit>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1.5fr 1fr auto;gap:8px}
+.alt{background:var(--deep);color:var(--cream);border-radius:14px;min-height:48px;padding:0 14px;white-space:nowrap}
+@media (min-aspect-ratio:1/1){
+  #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) clamp(270px,30vw,340px)}
+  #hud{grid-column:1/-1}#tray{align-content:start;overflow-y:auto;padding-top:14px;padding-left:16px}
+  #tray::before{top:0;bottom:0;right:auto;width:7px;height:auto}#hud::after{z-index:3}
+  #purse{flex-wrap:wrap;height:auto}#info{order:3;flex:1 0 100%;min-height:52px}#purse .go{margin-left:auto}
+  #cards button{height:clamp(64px,17vh,104px)}
+}
+</style>
+<section id="tray" aria-label="Defenders">
+  <div id="purse"><span class="num" id="bytes"><span class="coin"></span><span id="bytesN">220</span></span><p id="info"></p><button class="go" id="send">Send wave 1</button></div>
+  <div id="cards"></div>
+  <div id="unit" hidden></div>
+</section>
+</div>
+<style>
+.sheet{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#0c2b2fb8;overflow-y:auto}
+.box{background:var(--cream);color:var(--ink);border-radius:22px;padding:20px;width:min(440px,100%);display:grid;gap:14px;box-shadow:0 0 0 6px var(--red),0 14px 0 6px var(--deep)}
+.box h2{font-size:30px;line-height:1.05;color:var(--red)}
+.box .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.box .alt{white-space:normal}.box .plain{background:#f0dcc0;color:var(--ink)}
+.box a{color:#a3182e}
+#title{background:linear-gradient(#0f3237 0,#0f3237d9 24%,#0f323700 42%,#650b1c00 58%,#650b1c 70%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(28px + env(safe-area-inset-bottom,0px))}
+#title h1{font-size:clamp(44px,13.5vmin,92px);line-height:.95;color:#fffaf2;text-shadow:0 4px 0 #a3182e,0 8px 0 #0c2b2f}
+#title p{font-size:17px;margin-top:16px}
+#title nav{display:grid;gap:12px;width:min(320px,100%)}#title .go{font-size:26px;min-height:62px}#title .alt{background:var(--lip)}
+input{font:800 18px Nunito,sans-serif;width:100%;padding:11px 14px;border-radius:12px;border:2px solid #d9b98f;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+label{font-size:14px;display:grid;gap:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}.stats b{display:block;font-size:26px;line-height:1.1}
+ol{list-style:none;padding:0;max-height:42vh;overflow-y:auto;touch-action:pan-y}
+ol li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 4px;border-top:1px solid #ecd6b6}
+ol li:first-child{border:0}ol b{font-size:19px}ol small{display:block;font-size:13px;color:#7a4a50;line-height:1.2}ol .me{background:#ffe9b0;border-radius:8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f0dcc0;border-radius:14px;padding:4px}.tabs button{min-height:44px;border-radius:11px}.tabs [aria-selected=true]{background:var(--red);color:var(--cream)}
+.wallets{display:grid;gap:8px}.wallets button{display:flex;align-items:center;gap:12px;min-height:52px;text-align:left}.wallets img{width:28px;height:28px;border-radius:7px}
+.note{font-size:14px}.bad{color:#a3182e;font-weight:800}
+.how{display:grid;gap:10px;font-size:15.5px}.gang{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:13px;line-height:1.2}.gang img{height:64px;display:block;margin:auto}
+</style>
+<div class="sheet" id="title">
+  <div><h1>Twelve Waves<br>of Christmas</h1><p>Goblins want the presents. Hold the road.</p></div>
+  <nav><button class="go" id="play">Loading…</button><button class="alt" id="resume" hidden></button><button class="alt" id="scoresBtn">High scores</button><button class="alt" id="howBtn">How to play</button></nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<script>
+// Settings for whoever hosts the game.
+window.GAME = {
+  // 'testnet' uses free test CKB. Change to 'mainnet' to store scores with real CKB.
+  network: 'testnet',
+  // Scores with the same id share one leaderboard. Change it to start a fresh one. Exactly 8 letters or digits.
+  boardId: '12waves1',
+  // Picture on the face of the bytes coin, here the Nervos Network logo. A square picture works best.
+  // Leave empty for the plain N coin the game draws itself.
+  coinImage: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI2LjAuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHdpZHRoPSI4MzEiIGhlaWdodD0iODI1IiB2aWV3Qm94PSIwIDAgMjA3LjcgMjA2LjMiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDIwNy43IDIwNi4zOyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+CjxnIGlkPSJsb2dvTWFyayI+Cgk8cG9seWdvbiBpZD0ibG9nb01hcmtfUGF0aEl0ZW1fIiBwb2ludHM9IjAsMCAwLDIwNi4zIDUzLjIsMjA2LjMgNTMuMiw5My45IDkzLjksOTMuOSAJIi8+Cgk8cG9seWdvbiBpZD0ibG9nb01hcmtfUGF0aEl0ZW1fMiIgcG9pbnRzPSIxNTQuNSwwIDE1NC41LDExMi40IDExMy44LDExMi40IDIwNy43LDIwNi4zIDIwNy43LDAgCSIvPgo8L2c+Cjwvc3ZnPgo=',
+};
+</script>
+<script type="module" src="./v1/main.js"></script>
+</body>
+</html>
