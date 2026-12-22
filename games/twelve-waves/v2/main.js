@@ -29,6 +29,21 @@ document.fonts?.load('76px "Lilita One"').then(() => cfg.coinImage || drawCoin()
 if (cfg.coinImage) { const i = new Image(); i.onload = () => drawCoin(i); i.src = cfg.coinImage; }
 Object.assign(sound.on, store.get('sound', {}));
 
+// ---------- music ----------
+function music() { const off = !sound.on.tune; $('player').classList.toggle('muted', off); $('mute').setAttribute('aria-pressed', off); }
+$('player').hidden = !cfg.music?.length;
+sound.setMusic(cfg.music, t => { $('song').textContent = t; if (!sound.file()) return; $('grab').href = sound.file(); $('grab').download = `${t}.mp3`; });
+music();
+// The music bar sits in the clear snow beside the sleigh, in the side panel on wide screens, or on the title screen.
+const wide = matchMedia('(min-aspect-ratio:1/1)');
+const seat = () => (playing ? $(wide.matches ? 'tray' : 'stage') : $('title').querySelector('nav')).append($('player'));
+wide.addEventListener('change', () => seat());
+const setTune = v => { sound.setTune(v); store.set('sound', sound.on); music(); };
+$('mute').onclick = () => setTune(!sound.on.tune);
+$('skip').onclick = () => { sound.start(); sound.next(); };
+$('grab').onclick = e => { if (window.claude) { e.preventDefault(); $('song').textContent = 'Downloads work on the live site'; setTimeout(() => { $('song').textContent = sound.title(); }, 2200); } };
+document.addEventListener('click', () => sound.start());
+
 $('cards').innerHTML = Object.entries(D).map(([k, d]) => `<button data-k="${k}" aria-pressed="false" aria-label="${d.name}, ${d.cost} bytes, attack ${d.hit}"><i>${d.hit}</i><img src="${art[k]}" alt="" draggable="false"><span>${COIN}${d.cost}</span></button>`).join('');
 const cards = [...$('cards').children];
 
@@ -121,12 +136,12 @@ function frame(now) {
   if (!window.__still) requestAnimationFrame(frame);
 }
 new ResizeObserver(() => { view.resize(); }).observe($('stage')); view.resize();
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (playing && !ended && $('sheet').hidden) menu(); sound.rest(); } else if (playing && sound) sound.start(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (playing && !ended && $('sheet').hidden) menu(); sound.rest(); } else if (sound.started()) sound.start(); });
 
-function begin(from) { g = S.newGame(from); view.clear(); choose(null); openUnit(null); playing = true; paused = ended = false; $('title').hidden = true; close(); sound.start(); hud(); info(); if (!from) { store.set('game', null); saved = null; } }
+function begin(from) { g = S.newGame(from); view.clear(); choose(null); openUnit(null); playing = true; paused = ended = false; $('title').hidden = true; seat(); close(); sound.start(); hud(); info(); if (!from) { store.set('game', null); saved = null; } }
 $('play').onclick = () => begin(); $('resume').onclick = () => begin(saved);
 $('scoresBtn').onclick = () => scores(); $('howBtn').onclick = how;
-function home() { playing = false; paused = true; g = S.newGame(); demo(); $('title').hidden = false; $('play').textContent = saved ? 'New game' : 'Play'; $('resume').hidden = !saved; if (saved) $('resume').textContent = `Continue after wave ${saved.wave}`; close(); hud(); info(); }
+function home() { playing = false; paused = true; g = S.newGame(); demo(); $('title').hidden = false; seat(); $('play').textContent = saved ? 'New game' : 'Play'; $('resume').hidden = !saved; if (saved) $('resume').textContent = `Continue after wave ${saved.wave}`; close(); hud(); info(); }
 // The title screen shows a few defenders already at their posts.
 function demo() { view.clear(); g.defenders = [['santa', 3, 5], ['tree', 4, 6], ['mrs', 2, 5], ['ginger', 0, 5], ['snowman', 2, 8], ['nut', 4, 8], ['elf', 5, 5], ['comet', 6, 7]].map(([type, c, r], i) => ({ id: -1 - i, type, c, r, level: 1 })); }
 
@@ -140,7 +155,7 @@ function menu() {
   paused = true;
   const on = v => v ? 'on' : 'off';
   panel(`<h2>Paused</h2><button class="go" data-close>Keep playing</button><div class="row"><button class="alt plain" id="mTune">Music ${on(sound.on.tune)}</button><button class="alt plain" id="mFx">Sounds ${on(sound.on.fx)}</button></div><button class="alt" id="mHow">How to play</button><button class="alt" id="mEnd">End game and score ${nf(g.score)}</button><button class="alt" id="mHome">Leave to title</button>`, () => { close(); paused = false; });
-  $('mTune').onclick = () => { sound.setTune(!sound.on.tune); store.set('sound', sound.on); menu(); };
+  $('mTune').onclick = () => { setTune(!sound.on.tune); menu(); };
   $('mFx').onclick = () => { sound.on.fx = !sound.on.fx; store.set('sound', sound.on); menu(); };
   $('mHow').onclick = () => how(menu); $('mHome').onclick = home;
   $('mEnd').onclick = () => { g.over = true; lost(true); };

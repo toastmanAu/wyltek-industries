@@ -16,9 +16,9 @@
 <meta name="theme-color" content="#8e1328">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='8' x='3' width='26' height='22' rx='3' fill='%23cf1f33'/%3E%3Cpath d='M13 8h6v22h-6zM3 16h26v5H3z' fill='%23f5b82e'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:"Lilita One";src:url(v1/vendor/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Nunito;font-weight:600;src:url(v1/vendor/nunito-latin-600-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Nunito;font-weight:800;src:url(v1/vendor/nunito-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Lilita One";src:url(v2/vendor/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(v2/vendor/nunito-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(v2/vendor/nunito-latin-800-normal.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--red:#8e1328;--deep:#650b1c;--lip:#b7243b;--cream:#fff6e6;--ink:#3a1420;--gold:#f5b82e;--green:#1f8a4c;--coin:none}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#17454a}
@@ -47,6 +47,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #say{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:7px 16px;border-radius:99px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .25s;opacity:0;font-weight:800}
 #say.on{opacity:1}
+#player{position:absolute;left:8px;bottom:8px;z-index:1;display:flex;align-items:center;background:#650b1ce8;color:var(--cream);border-radius:14px;height:46px;padding-left:12px;width:min(250px,61%)}
+#player span{flex:1;font-size:13px;line-height:1.15;max-height:30px;overflow:hidden}
+#player button,#player a{width:42px;height:46px;flex:none;display:grid;place-items:center;color:inherit;border-radius:12px;touch-action:manipulation}
+#player svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#player .off{display:none}#player.muted .off{display:block}#player.muted .wave{display:none}#player.muted span{opacity:.7}
+#title #player,#tray #player{position:static;width:100%;text-align:left}
 </style>
 <header id="hud">
   <div><small>Presents</small><span class="num" id="presents">20</span></div>
@@ -56,7 +62,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
   <button id="speed" aria-label="Game speed">1×</button>
   <button id="pause" aria-label="Pause and settings"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
 </header>
-<main id="stage"><canvas id="view" aria-label="Game board"></canvas><p id="say" role="status"></p></main>
+<main id="stage"><canvas id="view" aria-label="Game board"></canvas><p id="say" role="status"></p>
+<div id="player" aria-label="Music"><span id="song">Music</span>
+<button id="mute" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<button id="skip" aria-label="Skip to next track"><svg viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z" fill="currentColor"/><path d="M19 5v14"/></svg></button>
+<a id="grab" aria-label="Download this track" href="music/"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a></div></main>
 <style>
 #tray{position:relative;background:var(--red);padding:15px calc(8px + env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));display:grid;gap:8px;z-index:2}
 #tray::before{top:0}
@@ -129,8 +139,37 @@ window.GAME = {
   // Picture on the face of the bytes coin, here the Nervos Network logo. A square picture works best.
   // Leave empty for the plain N coin the game draws itself.
   coinImage: 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBHZW5lcmF0b3I6IEFkb2JlIElsbHVzdHJhdG9yIDI2LjAuMSwgU1ZHIEV4cG9ydCBQbHVnLUluIC4gU1ZHIFZlcnNpb246IDYuMDAgQnVpbGQgMCkgIC0tPgo8c3ZnIHZlcnNpb249IjEuMSIgaWQ9IkxheWVyXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IgoJIHdpZHRoPSI4MzEiIGhlaWdodD0iODI1IiB2aWV3Qm94PSIwIDAgMjA3LjcgMjA2LjMiIHN0eWxlPSJlbmFibGUtYmFja2dyb3VuZDpuZXcgMCAwIDIwNy43IDIwNi4zOyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+CjxnIGlkPSJsb2dvTWFyayI+Cgk8cG9seWdvbiBpZD0ibG9nb01hcmtfUGF0aEl0ZW1fIiBwb2ludHM9IjAsMCAwLDIwNi4zIDUzLjIsMjA2LjMgNTMuMiw5My45IDkzLjksOTMuOSAJIi8+Cgk8cG9seWdvbiBpZD0ibG9nb01hcmtfUGF0aEl0ZW1fMiIgcG9pbnRzPSIxNTQuNSwwIDE1NC41LDExMi40IDExMy44LDExMi40IDIwNy43LDIwNi4zIDIwNy43LDAgCSIvPgo8L2c+Cjwvc3ZnPgo=',
+  // Background music, played in shuffled order. Each entry is [file name in music/ without .mp3, title].
+  music: [
+    ['cocoa-groove', "Cocoa Groove"],
+    ['fireside-loops', "Fireside Loops"],
+    ['slow-sleigh', "Slow Sleigh"],
+    ['north-pole-house', "North Pole House"],
+    ['midnight-tinsel', "Midnight Tinsel"],
+    ['goblins-in-the-attic', "Goblins in the Attic"],
+    ['frostbite-boogie', "Frostbite Boogie"],
+    ['blackout-blizzard', "Blackout Blizzard"],
+    ['chimney-shuffle', "Chimney Shuffle"],
+    ['naughty-list', "Naughty List"],
+    ['sub-zero-sub-bass', "Sub-Zero Sub Bass"],
+    ['snowed-in', "Snowed In"],
+    ['reindeer-rush', "Reindeer Rush"],
+    ['aurora-after-dark', "Aurora After Dark"],
+    ['icicle-rave', "Icicle Rave"],
+    ['goblin-stampede', "Goblin Stampede"],
+    ['coal-in-my-stocking', "Coal in My Stocking"],
+    ['mulled-and-mellow', "Mulled and Mellow"],
+    ['gingerbread-strut', "Gingerbread Strut"],
+    ['workshop-overtime', "Workshop Overtime"],
+    ['candy-cane-bounce', "Candy Cane Bounce"],
+    ['moonlit-rooftops', "Moonlit Rooftops"],
+    ['santas-subwoofer', "Santa's Subwoofer"],
+    ['woolly-socks', "Woolly Socks"],
+    ['elves-on-espresso', "Elves on Espresso"],
+    ['northern-lights-out', "Northern Lights Out"],
+  ],
 };
 </script>
-<script type="module" src="./v1/main.js"></script>
+<script type="module" src="./v2/main.js"></script>
 </body>
 </html>
