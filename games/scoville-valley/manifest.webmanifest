@@ -1,0 +1,10 @@
+{
+  "name": "Scoville Valley",
+  "short_name": "Scoville",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "./",
+  "background_color": "#164c3f",
+  "theme_color": "#164c3f",
+  "icons": [{ "src": "coin.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
