@@ -1766,10 +1766,10 @@ const RESEARCH_FINDINGS = [
     "id": "ultra-low-bit-quantized-models-2026",
     "status": "DONE",
     "priority": "MEDIUM",
-    "goal": "This research surveys ultra-low-bit quantized LLMs (1-bit, 2-bit, 3-bit) available on HuggingFace in 2026, focusing on models suitable for consumer ha...",
+    "goal": "This research surveys ultra-low-bit quantized LLMs available on HuggingFace, focusing on 1-bit, 2-bit, and 3-bit models suitable for consumer hardware...",
     "tags": [
-      "\"image-text-to-text\"",
-      "indicating multi-modal capabilities that include vision. Examples include:"
+      "\"image-text-to-text\". This indicates they are multi-modal models capable of handling image inputs",
+      "which are vision models. The A3B in one model name suggests a 3-bit quantization."
     ],
     "date": "2026-03-22"
   },
@@ -1818,7 +1818,7 @@ const RESEARCH_FINDINGS = [
     "id": "bitnet-qat-training-workflow",
     "status": "DONE",
     "priority": "MEDIUM",
-    "goal": "This research investigates the practical aspects of Quantization-Aware Training (QAT) for BitNet 1.58-bit models, focusing on the BitLinear layer, Str...",
+    "goal": "This research analyzes the practical workflow for Quantization-Aware Training (QAT) of BitNet 1.58-bit models, focusing on the BitLinear layer, Straig...",
     "tags": [
       "bitnet",
       "quantization"
