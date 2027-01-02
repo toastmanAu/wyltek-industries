@@ -82,7 +82,7 @@
 </div>
 <script>
 const REPOS=[
-  {name:"ckb-light-esp",desc:"CKB light client protocol for ESP32 — header sync, block filters, Noise sessions, BitChat mesh relay",url:"https://github.com/toastmanAu/ckb-light-esp",report:"tests/ckb-light-esp.json"},
+  {name:"ckb-light-esp",desc:"CKB light client protocol for ESP32 — header sync, block filters, Noise sessions, BitChat mesh relay",url:"",report:"tests/ckb-light-esp.json"},
   {name:"CKB-ESP32",desc:"CKB cryptographic primitives for Arduino/ESP32 — Blake2b, Molecule encoding, BIP39, secp256k1 signing",url:"https://github.com/toastmanAu/CKB-ESP32",report:"tests/ckb-esp32.json"}
 ];
 async function load(){
@@ -107,7 +107,7 @@ async function load(){
     </div>
   </div>`;
   for(const {r,d} of all){
-    h+=`<div class="repo-section"><div class="repo-header"><div><div class="repo-title">${r.name}</div><div class="repo-meta">${r.desc}</div></div><a class="repo-link" href="${r.url}" target="_blank">GitHub ↗</a></div>`;
+    h+=`<div class="repo-section"><div class="repo-header"><div><div class="repo-title">${r.name}</div><div class="repo-meta">${r.desc}</div></div>${r.url?`<a class="repo-link" href="${r.url}" target="_blank">GitHub ↗</a>`:''}</div>`;
     if(!d){h+=`<p style="color:var(--muted);padding:1rem 0;font-size:.875rem">Results not yet generated.</p>`;}
     else{
       h+=`<div class="run-bar"><span>🕐 <strong>${d.date}</strong></span><span>commit <strong>${d.commit}</strong></span><span><strong>${d.platform}</strong></span><span><strong>${d.compiler}</strong></span><span>runtime <strong>${d.total_time}</strong></span></div>`;

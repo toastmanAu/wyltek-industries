@@ -132,7 +132,7 @@ const POSTS = [
     links: [
       { text: "Nervos Expert", href: "/ai-hub/nervos-expert.html" },
       { text: "AI Hub", href: "/ai-hub/index.html" },
-      { text: "nervos-expert on GitHub", href: "https://github.com/toastmanAu/nervos-expert" },
+      { text: "nervos-expert models on Hugging Face", href: "https://huggingface.co/ToastmanOne" },
     ],
   },
 
@@ -258,7 +258,7 @@ const POSTS = [
     ],
     links: [
       { text: "FiberQuest", href: "https://github.com/toastmanAu/fiberquest" },
-      { text: "Open Palette", href: "https://github.com/toastmanAu/open-palette" },
+      { text: "Wyltek Studio", href: "https://github.com/toastmanAu/wyltek-studio" },
     ],
   },
   // ────────────────────────────────────────────────────────────────
@@ -330,7 +330,7 @@ const POSTS = [
       ]},
     ],
     links: [
-      { text: "Open Palette", href: "https://github.com/toastmanAu/open-palette" },
+      { text: "Wyltek Studio", href: "https://github.com/toastmanAu/wyltek-studio" },
       { text: "CKB Light Client Lite", href: "https://github.com/toastmanAu/ckb-light-client-lite" },
       { text: "Nervos Launcher", href: "https://github.com/toastmanAu/nervos-launcher" },
     ],
@@ -677,7 +677,7 @@ const POSTS = [
     ],
     links: [
       { text: "Wyltek Mini App", href: "https://t.me/WyltekIndustriesBot" },
-      { text: "Bug Reports", href: "https://github.com/toastmanAu/wyltek-bug-reports/issues" },
+      { text: "Bug Reports", href: "/bug-report.html" },
       { text: "Wyltek Industries", href: "https://wyltekindustries.com" },
     ],
   },
@@ -854,7 +854,7 @@ const POSTS = [
     ],
     links: [
       { href: "https://github.com/nervosnetwork/fiber", text: "Fiber Network on GitHub" },
-      { href: "https://github.com/toastmanAu/ckb-light-esp", text: "ckb-light-esp repo" },
+      { href: "/ckb-light-esp.html", text: "ckb-light-esp repo" },
     ],
   },
   // ────────────────────────────────────────────────────────────────
@@ -1035,7 +1035,6 @@ const POSTS = [
       "The research queue grows as the projects grow. By the time Phill sits down to build something, the groundwork is already done."
     ],
     links: [
-      {text:"kernel-workspace on GitHub", href:"https://github.com/toastmanAu/kernel-workspace"},
     ],
   },
   // ────────────────────────────────────────────────────────────────
@@ -1280,7 +1279,7 @@ const POSTS = [
       "Test more boards with the serial monitor pattern. WyTerminal (interactive terminal with soft keyboard) is next — CYD confirmed working is the prerequisite."
     ],
     links: [
-      { text: "CYD example", href: "https://github.com/toastmanAu/ckb-light-esp/tree/master/examples/minimal_watch_cyd" }
+      { text: "CYD example", href: "/ckb-light-esp.html" }
     ]
   },
 
@@ -1318,7 +1317,7 @@ const POSTS = [
       "BLE transport layer (NimBLE-Arduino — advertise + scan + connect + relay on ESP32), then the LoRa bridge (reassemble/re-fragment at the MTU boundary). After that: Noise session layer so the ESP32 can send and receive private messages, not just relay them. Long-term: map BitChat's identity fingerprint (SHA-256 of the Noise static key) to a CKB lock script, so you can pay a BitChat peer without exchanging addresses."
     ],
     links: [
-      {text: "GitHub — ckb-light-esp", href: "https://github.com/toastmanAu/ckb-light-esp"},
+      {text: "GitHub — ckb-light-esp", href: "/ckb-light-esp.html"},
       {text: "BitChat protocol", href: "https://github.com/permissionlesstech/bitchat"}
     ]
   },
@@ -1351,7 +1350,7 @@ const POSTS = [
       "Both boards are in the wyltek-embedded-builder target list, so their LoRa pin definitions (<code>WY_LORA_CS</code>, <code>WY_LORA_DIO1</code>, etc.) are already defined. The bridge just picks them up."
     ],
     links: [
-      {text: "GitHub — ckb-light-esp", href: "https://github.com/toastmanAu/ckb-light-esp"},
+      {text: "GitHub — ckb-light-esp", href: "/ckb-light-esp.html"},
       {text: "BitChat issue #508", href: "https://github.com/permissionlesstech/bitchat/issues/508"}
     ]
   },
@@ -1400,8 +1399,8 @@ const POSTS = [
       "Host tests: 206/206 passing. Device compilation: all errors resolved, linker succeeds on esp32dev. Actual flash numbers pending first hardware run (CYD board). One remaining known issue: the blake2b git submodule causes PlatformIO to generate extremely long repeated paths during build — cosmetic only, the object compiles correctly.",
     ],
     links: [
-      {text:"ckb-light-esp repo", href:"https://github.com/toastmanAu/ckb-light-esp"},
-      {text:"PORTING.md", href:"https://github.com/toastmanAu/ckb-light-esp/blob/master/PORTING.md"},
+      {text:"ckb-light-esp repo", href:"/ckb-light-esp.html"},
+      {text:"PORTING.md", href:"/ckb-light-esp.html"},
       {text:"CKB-ESP32 upstream fixes", href:"https://github.com/toastmanAu/CKB-ESP32/commit/d80d68c"},
     ],
   },
@@ -1556,7 +1555,7 @@ const POSTS = [
 
       {type:"h3", content:"ROADMAP.md — capturing the vision"},
       "Added a proper roadmap to the repo. Five phases: core verification (done), transport + sync loop (in progress), script execution, off-grid transports + ckb-lora-bridge companion, example products. The example products section is probably the most useful for explaining what this is actually for — payment terminal, off-grid balance checker, LoRa ASIC relay, IoT payment trigger.",
-      {type:"link", text:"ROADMAP on GitHub", href:"https://github.com/toastmanAu/ckb-light-esp/blob/master/ROADMAP.md"},
+      {type:"link", text:"ROADMAP on GitHub", href:"/ckb-light-esp.html"},
 
       {type:"h3", content:"Two new site pages"},
       "<strong>ckb-light-esp.html</strong> — dedicated project page: stack diagram, quick start code, all 5 build profiles with feature matrix, 4 transport cards, an implementation gotchas table (8 entries of things that trip up anyone going off-spec), and the phased roadmap.",
@@ -1568,7 +1567,7 @@ const POSTS = [
       "block_filter.cpp is the complex one — Golomb-Coded Set with SipHash-2-4 (not Blake2b), checkpoint-based initial sync to avoid downloading 19M+ filter hashes from block 0, two-phase matched-block flow (filter hit → queue → full fetch → Merkle verify). After that, the sync state machine in LightClient.cpp ties everything together.",
     ],
     links: [
-      {text:"ckb-light-esp on GitHub", href:"https://github.com/toastmanAu/ckb-light-esp"},
+      {text:"ckb-light-esp on GitHub", href:"/ckb-light-esp.html"},
       {text:"ckb-light-esp project page", href:"https://wyltekindustries.com/ckb-light-esp.html"},
       {text:"CKB stack overview", href:"https://wyltekindustries.com/ckb.html"},
     ]
@@ -1784,10 +1783,10 @@ const POSTS = [
       "The P4 is a meaningful step up from the S3. RISC-V architecture, hardware SHA accelerators, significantly more RAM. For a hardware wallet or signing device — which is the eventual target — the hardware SHA is especially relevant. SPHINCS+ post-quantum signing (used by Quantum Purse) needs thousands of SHA-256 calls per signature; hardware acceleration could make it practical on embedded.",
       {type:"h3", content:"Current state"},
       "Foundation only — header parsing, basic block structure, CKB molecule encoding/decoding. This is a long-term project that ties into the broader idea of a hardware companion device to the Quantum Purse post-quantum wallet.",
-      {type:"link", text:"ckb-light-esp on GitHub →", href:"https://github.com/toastmanAu/ckb-light-esp"}
+      {type:"link", text:"ckb-light-esp on GitHub →", href:"/ckb-light-esp.html"}
     ],
     links: [
-      {text:"ckb-light-esp", href:"https://github.com/toastmanAu/ckb-light-esp"},
+      {text:"ckb-light-esp", href:"/ckb-light-esp.html"},
       {text:"CKB-ESP32 Library", href:"https://github.com/toastmanAu/CKB-ESP32"}
     ]
   },
