@@ -4,7 +4,7 @@
  * Version bump here forces cache refresh on all clients
  */
 
-const CACHE_VERSION = 'wyltek-v1'
+const CACHE_VERSION = 'wyltek-v2'
 const STATIC_CACHE = `${CACHE_VERSION}-static`
 const PAGE_CACHE = `${CACHE_VERSION}-pages`
 
@@ -60,6 +60,13 @@ self.addEventListener('fetch', event => {
   if (url.protocol === 'chrome-extension:') return
   if (url.hostname.includes('supabase.co')) return
   if (url.hostname.includes('joyid.dev') || url.hostname.includes('joy.id')) return
+
+  // Research data (findings/tasks) is regenerated hourly by the sync job — never
+  // serve it cache-first, or members keep seeing an old snapshot indefinitely.
+  if (url.pathname.startsWith('/js/research-')) {
+    event.respondWith(networkFirstWithCache(request, PAGE_CACHE))
+    return
+  }
 
   // Static assets (js, css, images, fonts) — cache first
   if (
